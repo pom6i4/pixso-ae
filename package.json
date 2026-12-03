@@ -1,0 +1,41 @@
+{
+  "name": "pixso-ae",
+  "version": "0.2.0",
+  "description": "Bidirectional Pixso <-> Adobe After Effects bridge: export frames as editable Shape Layers, Text, Precomps & Masks, and import AE compositions (including video still-frames) back to Pixso — zero AE plugins required.",
+  "type": "module",
+  "scripts": {
+    "build:ui": "vite build",
+    "build:plugin": "BUILD_TARGET=plugin vite build",
+    "build": "npm run build:ui && npm run build:plugin && node scripts/copy-manifest.mjs",
+    "pack": "npm run build && node scripts/pack-zip.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "dev": "npm run build:ui -- --watch"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "svg-path-parser": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/svg-path-parser": "^1.1.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-singlefile": "^2.2.0"
+  },
+  "license": "MIT",
+  "author": "Roman Kuligin <pom6i4@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pom6i4/pixso-ae"
+  },
+  "keywords": [
+    "pixso",
+    "plugin",
+    "after-effects",
+    "aeux",
+    "motion-design",
+    "extendscript",
+    "jsx",
+    "animation"
+  ]
+}

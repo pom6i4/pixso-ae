@@ -1,0 +1,8 @@
+{
+  "name": "Pixso AE — After Effects",
+  "id": "pixso-ae-exporter",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["pixso"]
+}

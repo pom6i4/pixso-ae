@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixso AE — After Effects Bridge</title>
+    <link rel="stylesheet" href="./src/ui.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="tabs" role="tablist">
+          <button id="tabBtnExport" class="tab-btn is-active" type="button" role="tab" aria-selected="true">
+            Export
+          </button>
+          <button id="tabBtnImport" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Import
+          </button>
+          <button id="tabBtnGuide" class="tab-btn" type="button" role="tab" aria-selected="false">
+            Guide
+          </button>
+        </div>
+        <div class="topbar-meta">
+          <span id="pageMeta" class="page-meta" title="Current page">Loading…</span>
+          <button id="btnRefresh" class="icon-btn" type="button" title="Refresh frames">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+          <button id="btnTheme" class="icon-btn" type="button" title="Toggle Dark / Light theme">
+            <svg id="themeIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main">
+        <!-- ── Export Tab ──────────────────────────────────────────────── -->
+        <section id="panelExport" class="tab-panel">
+          <!-- Scope & Frame List -->
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">Compositions</span>
+              <div class="seg-control" id="scopeControl">
+                <button type="button" class="seg-btn is-active" data-scope="currentPage">Page</button>
+                <button type="button" class="seg-btn" data-scope="allPages">All pages</button>
+              </div>
+            </div>
+
+            <div class="frame-toolbar">
+              <span id="frameCountBadge" class="muted-text">0 frames</span>
+              <div class="toolbar-links">
+                <button id="btnSelectAll" class="link-btn" type="button">All</button>
+                <button id="btnSelectNone" class="link-btn" type="button">None</button>
+                <button id="btnSelectCanvas" class="link-btn" type="button">Selection</button>
+              </div>
+            </div>
+
+            <div id="frameList" class="frame-list">
+              <div class="empty-state">Select or create frames on canvas.</div>
+            </div>
+          </div>
+
+          <!-- Pre-flight Summary -->
+          <div id="preflightBar" class="preflight-bar">
+            <span class="pf-chip" id="pfVectors">0 shapes</span>
+            <span class="pf-chip" id="pfTexts">0 texts</span>
+            <span class="pf-chip" id="pfImages">0 images</span>
+            <span class="pf-chip" id="pfMasks">0 masks</span>
+            <span class="pf-chip" id="pfFonts">0 fonts</span>
+          </div>
+
+          <!-- Composition Settings -->
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">After Effects Settings</span>
+            </div>
+
+            <div class="field-grid-2">
+              <label class="field">
+                <span class="field-label">Output Format</span>
+                <select id="optFormat" class="select">
+                  <option value="zip-jsx" selected>AE Package (.zip)</option>
+                  <option value="aeux-json">AEUX JSON (.json)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Groups &amp; Frames</span>
+                <select id="optGroupMode" class="select">
+                  <option value="null" selected>Null Parent</option>
+                  <option value="precomp">Nested Precomps</option>
+                  <option value="flatten">Flatten Layers</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-grid-3">
+              <label class="field">
+                <span class="field-label">Frame Rate</span>
+                <select id="optFps" class="select">
+                  <option value="24">24 fps</option>
+                  <option value="25" selected>25 fps</option>
+                  <option value="30">30 fps</option>
+                  <option value="60">60 fps</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Duration (s)</span>
+                <input id="optDuration" class="input" type="number" min="1" max="600" step="1" value="10" />
+              </label>
+
+              <label class="field">
+                <span class="field-label">PNG Scale</span>
+                <select id="optRasterScale" class="select">
+                  <option value="1">1×</option>
+                  <option value="2" selected>2× (Retina)</option>
+                  <option value="3">3×</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <input id="optTrimPaths" type="checkbox" checked />
+                <span>Add Trim Paths to open strokes &amp; lines</span>
+              </label>
+              <label class="toggle-row">
+                <input id="optRefGuide" type="checkbox" checked />
+                <span>Include 1× Reference Stillshot as Guide Layer</span>
+              </label>
+              <label class="toggle-row">
+                <input id="optColorLabels" type="checkbox" checked />
+                <span>Auto color-code AE timeline labels</span>
+              </label>
+              <label class="toggle-row">
+                <input id="optRasterGradients" type="checkbox" />
+                <span>Rasterize 3+ stop gradients to PNG</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Import from AE Tab ──────────────────────────────────────── -->
+        <section id="panelImport" class="tab-panel hidden">
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">1. Export from After Effects</span>
+            </div>
+            <p class="muted-note">
+              Download our zero-install ExtendScript and run it in After Effects via
+              <strong>File → Scripts → Run Script File…</strong>. It snapshots the active composition at the
+              current playhead frame: native Shape layers, Text, Precomps, PNG/JPG footage, and automatic
+              <strong>still-frames from video layers</strong>.
+            </p>
+            <button id="btnDownloadAeScript" class="btn-secondary" type="button">
+              Download export_from_ae.jsx
+            </button>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">2. Load AE Snapshot</span>
+              <button id="btnClearImport" class="link-btn hidden" type="button">Clear</button>
+            </div>
+
+            <div id="importDropZone" class="drop-zone" tabindex="0" role="button" aria-label="Choose .pixso-ae.json file">
+              <input id="importFileInput" type="file" accept=".json,.pixso-ae.json,.zip" class="hidden" />
+              <div class="drop-zone-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <div class="drop-zone-title">Drop <code>.pixso-ae.json</code> here</div>
+              <div class="drop-zone-sub">or click to browse (.pixso-ae.json or .zip)</div>
+            </div>
+
+            <div id="importSummary" class="import-summary hidden">
+              <div class="import-summary-head">
+                <span id="importCompName" class="import-comp-name">Composition</span>
+                <span id="importCompMeta" class="frame-dims">1920×1080 · 0.00s</span>
+              </div>
+              <div class="preflight-bar">
+                <span class="pf-chip" id="impShapes">0 shapes</span>
+                <span class="pf-chip" id="impTexts">0 texts</span>
+                <span class="pf-chip" id="impImages">0 images</span>
+                <span class="pf-chip" id="impVideos">0 video stills</span>
+                <span class="pf-chip" id="impPrecomps">0 precomps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">Video &amp; Effects Handling</span>
+            </div>
+            <ul class="guide-list">
+              <li><strong>Video layers (.mp4 / .mov / sequences):</strong> Automatically rendered as a crisp PNG still-frame at the current AE playhead time <code>t</code>.</li>
+              <li><strong>Vector shapes &amp; Text:</strong> Reconstructed as native editable Pixso rectangles, ellipses, Bezier vectors, gradients, and text layers.</li>
+              <li><strong>Parenting &amp; Rotation:</strong> World transforms evaluated at playhead time <code>t</code> across any parent chain.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ── Tags & Guide Tab ────────────────────────────────────────── -->
+        <section id="panelGuide" class="tab-panel hidden">
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">How to import into After Effects</span>
+            </div>
+            <ol class="guide-steps">
+              <li>Select one or more frames in Pixso and click <strong>Export AE Package (.zip)</strong>.</li>
+              <li>Unzip the downloaded archive anywhere on your machine (keep the <code>assets/</code> folder next to <code>import_to_ae.jsx</code>).</li>
+              <li>In Adobe After Effects, choose <strong>File → Scripts → Run Script File…</strong> and pick <code>import_to_ae.jsx</code>.</li>
+            </ol>
+            <p class="muted-note">
+              Zero plugins or CEP extensions required. Works on macOS &amp; Windows (AE CC 2019–2027). Supports single-step <code>Cmd/Ctrl+Z</code> undo.
+            </p>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">Smart Layer Tags</span>
+            </div>
+            <p class="muted-note">Add a tag anywhere in a Pixso layer name to control AE export:</p>
+            <div class="tag-table">
+              <div class="tag-row">
+                <code>#ignore</code>
+                <span>Skip layer completely (draft notes, helper grids).</span>
+              </div>
+              <div class="tag-row">
+                <code>#guide</code>
+                <span>Import as AE Guide Layer (visible in viewport, excluded from render).</span>
+              </div>
+              <div class="tag-row">
+                <code>#precomp</code>
+                <span>Force frame or group into its own nested Precomp.</span>
+              </div>
+              <div class="tag-row">
+                <code>#raster</code>
+                <span>Flatten complex vector/effect layer into PNG footage.</span>
+              </div>
+              <div class="tag-row">
+                <code>#null</code>
+                <span>Convert node into an AE Null Object controller.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <span class="section-title">What transfers natively</span>
+            </div>
+            <ul class="guide-list">
+              <li><strong>Shape Layers:</strong> Rectangles (with corner radius), Ellipses, Lines, Polygons, Stars, Bezier Paths (<code>vectorPaths</code>), Solid &amp; Gradient Ramp fills, Strokes + Dash patterns, optional Trim Paths.</li>
+              <li><strong>Text Layers:</strong> Point &amp; Box Text, PostScript font, size, color, alignment, leading, tracking, pixel-aligned position.</li>
+              <li><strong>Hierarchy &amp; Masks:</strong> Null Parenting, Clipped Precomps, Alpha Track Mattes, Blend Modes, Drop Shadow &amp; Gaussian Blur.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div id="statusBox" class="status-box hidden">
+          <div class="status-row">
+            <span id="statusText">Preparing…</span>
+            <span id="statusPct" class="muted-text"></span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div id="resultBox" class="result-box hidden"></div>
+        <button id="btnExport" class="btn-primary" type="button" disabled>
+          Export AE Package (.zip)
+        </button>
+        <button id="btnImport" class="btn-primary hidden" type="button" disabled>
+          Import to Pixso Canvas
+        </button>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
